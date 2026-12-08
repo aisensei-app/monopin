@@ -20,16 +20,24 @@
           "question": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
           },
-          "template": { ".validate": "newData.isString() && (newData.val() === 'mood' || newData.val() === 'world' || newData.val() === 'japan' || newData.val() === 'map' || newData.val() === 'matrix' || newData.val() === 'free' || newData.val() === 'image' || newData.val() === 'choice')" },
-          "layout": { ".validate": "newData.isString() && newData.val().length <= 50000" },
-          "soundEnabled": { ".validate": "newData.isBoolean()" },
+          "template": {
+            ".validate": "newData.isString() && (newData.val() === 'mood' || newData.val() === 'world' || newData.val() === 'japan' || newData.val() === 'map' || newData.val() === 'matrix' || newData.val() === 'free' || newData.val() === 'image' || newData.val() === 'choice')"
+          },
+          "layout": {
+            ".validate": "newData.isString() && newData.val().length <= 50000"
+          },
+          "soundEnabled": {
+            ".validate": "newData.isBoolean()"
+          },
           "revision": {
             ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && (newData.val() === data.val() || newData.val() === data.val() + 1)))"
           },
           "open": {
             ".validate": "newData.isBoolean()"
           },
-          "showAnswers": { ".validate": "newData.isBoolean()" },
+          "showAnswers": {
+            ".validate": "newData.isBoolean()"
+          },
           "createdAt": {
             ".validate": "newData.isNumber() && ((!data.exists() && newData.val() <= now) || newData.val() === data.val())"
           },
@@ -66,6 +74,69 @@
             }
           }
         },
+        "comments": {
+          "$revision": {
+            ".read": "auth != null",
+            ".write": "auth != null && !newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid",
+            "$item": {
+              ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && root.child('rooms').child($room).child('meta/ended').val() !== true && $revision === root.child('rooms').child($room).child('meta/revision').val() + '') || (!newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid))",
+              ".validate": "newData.hasChildren(['uid','text','createdAt']) && newData.parent().parent().parent().child('clocks/comment').child(auth.uid).val() === newData.child('createdAt').val()",
+              "uid": {
+                ".validate": "newData.isString()"
+              },
+              "createdAt": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "text": {
+                ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "reactions": {
+          "$revision": {
+            ".read": "auth != null",
+            ".write": "auth != null && !newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid",
+            "$item": {
+              ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && root.child('rooms').child($room).child('meta/ended').val() !== true && $revision === root.child('rooms').child($room).child('meta/revision').val() + '') || (!newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid))",
+              ".validate": "newData.hasChildren(['uid','type','createdAt']) && newData.parent().parent().parent().child('clocks/reaction').child(auth.uid).val() === newData.child('createdAt').val()",
+              "uid": {
+                ".validate": "newData.isString()"
+              },
+              "createdAt": {
+                ".validate": "newData.isNumber() && newData.val() === now"
+              },
+              "type": {
+                ".validate": "newData.isString() && (newData.val() === 'heart' || newData.val() === 'clap' || newData.val() === 'like' || newData.val() === 'laugh')"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "clocks": {
+          "comment": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.isNumber() && newData.val() === now && (!data.exists() || newData.val() >= data.val() + 3000)"
+            }
+          },
+          "reaction": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.isNumber() && newData.val() === now && (!data.exists() || newData.val() >= data.val() + 500)"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
         "$other": {
           ".validate": false
         }
@@ -77,11 +148,21 @@
         "$room": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "$room.matches(/^[a-f0-9]{24}$/) && (!newData.exists() || newData.hasChildren(['title','question','createdAt','expiresAt']))",
-          "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
-          "question": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160" },
-          "createdAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
-          "expiresAt": { ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 864000000" },
-          "$other": { ".validate": false }
+          "title": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
+          },
+          "question": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "expiresAt": {
+            ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 864000000"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
@@ -91,14 +172,30 @@
         ".write": "auth != null && root.child('rooms').child($room).child('meta/owner').val() === auth.uid",
         "$question": {
           ".validate": "$question.matches(/^[a-f0-9]{12}$/) && (!newData.exists() || newData.hasChildren(['text','order','template','caption','imageUrl','layout','soundEnabled']))",
-          "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160" },
-          "order": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100" },
-          "template": { ".validate": "newData.isString() && (newData.val() === 'mood' || newData.val() === 'world' || newData.val() === 'japan' || newData.val() === 'map' || newData.val() === 'matrix' || newData.val() === 'free' || newData.val() === 'image' || newData.val() === 'choice')" },
-          "caption": { ".validate": "newData.isString() && newData.val().length <= 80" },
-          "imageUrl": { ".validate": "newData.isString() && newData.val().length <= 1000" },
-          "layout": { ".validate": "newData.isString() && newData.val().length <= 50000" },
-          "soundEnabled": { ".validate": "newData.isBoolean()" },
-          "$other": { ".validate": false }
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
+          },
+          "order": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100"
+          },
+          "template": {
+            ".validate": "newData.isString() && (newData.val() === 'mood' || newData.val() === 'world' || newData.val() === 'japan' || newData.val() === 'map' || newData.val() === 'matrix' || newData.val() === 'free' || newData.val() === 'image' || newData.val() === 'choice')"
+          },
+          "caption": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "imageUrl": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "layout": {
+            ".validate": "newData.isString() && newData.val().length <= 50000"
+          },
+          "soundEnabled": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

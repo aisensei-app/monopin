@@ -11,13 +11,13 @@ const ROOM_RETENTION_MS = 10 * 24 * 60 * 60 * 1000;
 const MAX_SAVED_ROOMS = 3;
 
 const raw = process.env.NEXT_PUBLIC_FIREBASE_CONFIG || '';
-function services() {
+export function services() {
   if (!raw) throw new Error('Firebaseの接続設定がありません。');
   const app = getApps()[0] || initializeApp(JSON.parse(raw));
   return { auth: getAuth(app), db: getDatabase(app) };
 }
 let signingIn: Promise<unknown> | undefined;
-async function identity() {
+export async function identity() {
   const {auth} = services();
   await auth.authStateReady();
   if (!auth.currentUser) {
@@ -175,6 +175,7 @@ export async function changeRoom(room: string,action: RoomAction) {
     },{applyLocally:false});
     if (!result.committed) throw new Error('質問を切り替えられませんでした。受付を終了していること、切り替え先の質問があることを確認してください。');
     await remove(ref(db,`rooms/${room}/pins/${action.revision}`));
+    await clearLiveFeed(room, action.revision);
     return;
   }
   const result = await runTransaction(ref(db,'rooms/'+room+'/meta'), current => {
@@ -186,6 +187,16 @@ export async function changeRoom(room: string,action: RoomAction) {
   if (!result.committed) throw new Error('質問が更新されたか、主催者としてログインしていません。');
   // Delete only the old revision: new answers arriving after reset remain intact.
   await remove(ref(db,`rooms/${room}/pins/${action.revision}`));
+  await clearLiveFeed(room, action.revision);
+}
+// Comments and reactions are kept per revision, so switching or resetting a
+// question starts a fresh feed. The old feed is removed by the host; a failure
+// here must not undo the question switch, so it is ignored.
+async function clearLiveFeed(room: string, revision?: number) {
+  if (typeof revision !== 'number') return;
+  try {
+    await update(ref(services().db),{[`rooms/${room}/comments/${revision}`]:null,[`rooms/${room}/reactions/${revision}`]:null});
+  } catch { /* noop */ }
 }
 export async function watchRoom(room: string,onData:(data:RoomState)=>void,onError:(message:string)=>void) {
   const user = await identity();
