@@ -14,6 +14,7 @@ import type { QuestionTemplate } from '@/lib/firebase-room-service';
 import { AccountMenu } from '@/components/account-menu';
 import { CharCounter } from '@/components/char-counter';
 import { LiveChat } from '@/components/live-chat';
+import { openPopout, PopoutPortal } from '@/components/live-chat-popout';
 
 // Long question text should never be cut off: instead of clamping to a fixed
 // number of lines, step the font size down as the text grows so it always
@@ -37,6 +38,7 @@ export default function HostPage() {
   const [message, setMessage] = useState('');
   const [editing, setEditing] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [popoutWin, setPopoutWin] = useState<Window | null>(null);
   const [draft, setDraft] = useState(QUESTION);
   const [titleDraft, setTitleDraft] = useState('');
   const [titleBusy, setTitleBusy] = useState(false);
@@ -151,6 +153,19 @@ export default function HostPage() {
     catch (err) { setTitleMessage(err instanceof Error ? err.message : '部屋の名前を更新できませんでした。'); }
     finally { setTitleBusy(false); }
   }
+  async function showPopout() {
+    const win = await openPopout('コメント｜monopin');
+    if (win) setPopoutWin(win);
+    else setMessage('小窓を開けませんでした。ブラウザのポップアップの許可を確認してください。');
+  }
+
+  function closePopout() {
+    try { popoutWin?.close(); } catch { /* already closed */ }
+    setPopoutWin(null);
+  }
+
+  useEffect(() => () => { try { popoutWin?.close(); } catch { /* ignore */ } }, [popoutWin]);
+
   async function toggleFullscreen() {
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
     catch { setMessage('この画面では全画面表示に対応していません。ブラウザーの全画面機能をご利用ください。'); }
@@ -177,7 +192,14 @@ export default function HostPage() {
           <div className="join-card"><span className="eyebrow">スマホで参加</span><h2>読み取って、ピンしよう！</h2><div className="qr-frame">{joinUrl && <QRCodeSVG value={joinUrl} size={208} level="M" fgColor="#254854" />}</div><p>カメラでQRコードを読み取るだけ。<br />名前の入力は必要ありません。</p><div className="join-link"><span>{joinUrl || '接続準備中…'}</span><button onClick={copyLink} disabled={!joinUrl} aria-label="参加用URLをコピー">{copied ? <Check size={18} /> : <Copy size={18} />}</button></div></div>
           <a className="preview-link" href={roomUrl('join',room)} target="_blank" rel="noopener noreferrer"><span>このPCで回答を試す</span><ArrowUpRight size={21} /></a>
           <p className="preview-note">別タブで学生の画面が開きます</p>
-          {cloudMode && <LiveChat key={data.revision} room={room} revision={data.revision} isHost ended={data.ended === true} />}
+          {cloudMode && data && (popoutWin
+            ? <>
+                <div className="live-popout-placeholder"><p>コメント欄は小窓で表示しています。</p><button type="button" className="secondary-button" onClick={closePopout}>この画面に戻す</button></div>
+                <PopoutPortal win={popoutWin} onClose={() => setPopoutWin(null)}>
+                  <LiveChat key={data.revision} room={room} revision={data.revision} isHost ended={data.ended === true} popout caption={data.question || QUESTION} />
+                </PopoutPortal>
+              </>
+            : <LiveChat key={data.revision} room={room} revision={data.revision} isHost ended={data.ended === true} onPopout={showPopout} />)}
         </aside>
       </div>
       <div className="host-dock" aria-label="主催者の操作" ref={dockRef} style={dockPos ? { left: dockPos.x, top: dockPos.y, bottom: 'auto', transform: 'none' } : undefined}><button type="button" className="host-dock-grip" aria-label="ドラッグして操作パネルを移動" title="ドラッグして移動" onPointerDown={onDockGripPointerDown} onPointerMove={onDockGripPointerMove} onPointerUp={onDockGripPointerUp} onPointerCancel={onDockGripPointerUp}><GripVertical size={18}/></button><button className={`host-dock-main ${data?.open ? 'is-closing' : ''}`} disabled={!data || busy || mutating} onClick={()=>update('open')}>{data?.open ? '■ 受付を終了' : '▶ 回答を開始'}</button><div className="host-dock-icons"><button className="host-dock-icon" onClick={() => { setDraft(data?.question || QUESTION); setTitleDraft(data?.title || ''); setTitleMessage(''); setEditing(true); }} disabled={!data} aria-label="部屋と質問を編集" title="部屋と質問を編集"><Pencil size={19}/></button><button className="host-dock-icon" onClick={()=>update('visibility')} disabled={!data || busy} aria-label={data?.showAnswers === false ? '回答を表示する' : '回答を非表示にする'} title={data?.showAnswers === false ? '回答を表示する' : '回答を非表示にする'}>{data?.showAnswers === false ? <Eye size={20}/> : <EyeOff size={20}/>}</button><button className="host-dock-icon" onClick={() => setConfirm(true)} disabled={busy || !data || !total} aria-label="回答をリセット" title="回答をリセット"><RotateCcw size={19}/></button><div className="host-dock-icon-wrap" ref={toolsWrapRef}><button className="host-dock-icon" onClick={() => setToolsOpen(!toolsOpen)} aria-label="移動と設定" title="移動と設定"><SlidersHorizontal size={20}/></button>{toolsOpen && <div className="host-tools-popover is-anchored"><a href={roomUrl('editor',room)} className={data?.open ? 'is-blocked' : ''} aria-disabled={!!data?.open} onClick={(e) => { if (data?.open) e.preventDefault(); else setToolsOpen(false); }}><List size={17}/>質問一覧</a><a href={homeUrl} className={data?.open ? 'is-blocked' : ''} aria-disabled={!!data?.open} onClick={(e) => { if (data?.open) e.preventDefault(); else setToolsOpen(false); }}><Home size={17}/>部屋一覧・トップ</a><button onClick={() => { toggleFullscreen(); setToolsOpen(false); }}>{fullscreen?<Minimize size={17}/>:<Maximize size={17}/>}全画面表示</button><button className={data?.open ? 'is-blocked' : ''} disabled={busy || !data} title={data?.open ? '受付中は終了できません。先に受付を終了してください。' : (data?.ended ? '終了を取り消す' : '部屋を終了する')} onClick={() => { if (!data?.open) update('ended'); }}>{data?.ended ? <Undo2 size={17}/> : <CircleCheck size={17}/>}{data?.ended ? '終了を取り消す' : '部屋を終了する'}</button>{data?.open && <div className="nav-blocked-note">受付中は画面を移動・終了できません</div>}</div>}</div></div></div>

@@ -385,4 +385,22 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 .live-chat-form input { flex:1; min-width:0; font:inherit; font-size:16px; border:1px solid #c4e9ed; border-radius:12px; padding:10px 12px; background:#fff; color:#254854; }
 .live-chat-form button { flex:none; display:grid; place-items:center; width:46px; border:0; border-radius:12px; background:#276877; color:#fff; }
 .live-chat-note { margin:0; font-size:12px; color:#52717b; text-align:center; }
+.live-popout-button { display:grid; place-items:center; width:30px; height:30px; border:1px solid #c4e9ed; border-radius:10px; background:#f0fbfb; color:#276877; cursor:pointer; }
+.live-totals + .live-popout-button { margin-left:4px; }
+.live-popout-button:hover { background:#d8f3f5; }
+.live-popout-placeholder { margin-top:18px; border:1px dashed #b8dde2; border-radius:20px; padding:18px 14px; text-align:center; color:#52717b; font-size:13px; display:grid; gap:10px; justify-items:center; }
+.live-popout-placeholder p { margin:0; }
+.live-popout-body { margin:0; background:#eefafb; color:#254854; font-family:'BIZ UDPGothic','Yu Gothic UI','Hiragino Sans',Meiryo,sans-serif; }
+.live-popout-root { height:100vh; box-sizing:border-box; padding:10px; display:flex; }
+.live-chat.is-popout { margin:0; flex:1; min-height:0; border-radius:18px; padding:14px; }
+.live-chat.is-popout .live-chat-head strong { font-size:18px; }
+.live-chat.is-popout .live-totals { font-size:18px; }
+.live-chat.is-popout .live-totals b { font-size:16px; }
+.live-popout-caption { margin:0; font-size:13px; line-height:1.5; color:#52717b; border-left:3px solid #30a3b3; padding-left:8px; }
+.live-chat.is-popout .live-chat-body { flex:1; min-height:0; display:flex; }
+.live-chat.is-popout .live-chat-list { height:auto; flex:1; gap:8px; }
+.live-chat.is-popout .live-comment { padding:10px 12px; border-radius:14px; }
+.live-chat.is-popout .live-comment p { font-size:20px; line-height:1.5; }
+.live-chat.is-popout .live-chat-empty { font-size:15px; }
+.live-chat.is-popout .live-float { font-size:36px; }
 @media (prefers-reduced-motion: reduce) { .live-float, .live-comment, .live-badge span { animation:none; } .live-float { display:none; } }

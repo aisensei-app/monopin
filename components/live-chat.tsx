@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { SendHorizontal, X } from 'lucide-react';
+import { PictureInPicture2, SendHorizontal, X } from 'lucide-react';
 import {
   COMMENT_INTERVAL_MS,
   COMMENT_MAX,
@@ -18,7 +18,7 @@ const feed = () => import('@/lib/live-feed');
 
 type Float = { id: string; emoji: string; left: number; drift: number };
 
-export function LiveChat({ room, revision, isHost, ended }: { room: string; revision: number; isHost: boolean; ended: boolean }) {
+export function LiveChat({ room, revision, isHost, ended, popout = false, onPopout, caption }: { room: string; revision: number; isHost: boolean; ended: boolean; popout?: boolean; onPopout?: () => void; caption?: string }) {
   const [comments, setComments] = useState<LiveComment[]>([]);
   const [floats, setFloats] = useState<Float[]>([]);
   const [totals, setTotals] = useState<Record<ReactionType, number>>({ heart: 0, clap: 0, like: 0, laugh: 0 });
@@ -90,7 +90,7 @@ export function LiveChat({ room, revision, isHost, ended }: { room: string; revi
   }
 
   return (
-    <section className={`live-chat ${isHost ? 'is-host' : 'is-guest'}`} aria-label="コメント">
+    <section className={`live-chat ${isHost ? 'is-host' : 'is-guest'} ${popout ? 'is-popout' : ''}`} aria-label="コメント">
       <div className="live-chat-head">
         <strong>コメント</strong>
         <span className="live-badge"><span />LIVE</span>
@@ -101,7 +101,13 @@ export function LiveChat({ room, revision, isHost, ended }: { room: string; revi
             ))}
           </span>
         )}
+        {isHost && onPopout && !popout && (
+          <button type="button" className="live-popout-button" onClick={onPopout} aria-label="コメント欄を小窓で表示" title="コメント欄を小窓で表示（スライドショーの上に浮かべられます）">
+            <PictureInPicture2 size={16} />
+          </button>
+        )}
       </div>
+      {popout && caption && <p className="live-popout-caption">{caption}</p>}
       <div className="live-chat-body">
         <div className="live-chat-list" ref={listRef} onScroll={onScroll} role="log" aria-live="polite">
           {comments.length === 0 ? (
@@ -147,7 +153,8 @@ export function LiveChat({ room, revision, isHost, ended }: { room: string; revi
         </>
       )}
       {!isHost && ended && <p className="live-chat-note">コメントの受付は終了しました。</p>}
-      {isHost && <p className="live-chat-note">{notice || '× で、そのコメントを全員の画面から消せます。'}</p>}
+      {isHost && !popout && <p className="live-chat-note">{notice || '× で、そのコメントを全員の画面から消せます。'}</p>}
+      {isHost && popout && notice && <p className="live-chat-note">{notice}</p>}
     </section>
   );
 }
