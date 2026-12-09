@@ -155,10 +155,10 @@
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160"
           },
           "createdAt": {
-            ".validate": "newData.isNumber() && newData.val() <= now"
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000"
           },
           "expiresAt": {
-            ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 864000000"
+            ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 864060000"
           },
           "$other": {
             ".validate": false
