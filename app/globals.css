@@ -403,4 +403,20 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 .live-chat.is-popout .live-comment p { font-size:20px; line-height:1.5; }
 .live-chat.is-popout .live-chat-empty { font-size:15px; }
 .live-chat.is-popout .live-float { font-size:36px; }
+.host-comment-wall { display:flex; }
+.live-chat.is-wall.is-host { margin:0; flex:1; height:calc(100dvh - 330px); min-height:320px; border-radius:20px; padding:16px 18px; }
+.live-chat.is-wall.is-host .live-chat-head strong { font-size:17px; }
+.live-chat.is-wall.is-host .live-chat-body { flex:1; min-height:0; display:flex; }
+.live-chat.is-wall.is-host .live-chat-list { height:auto; flex:1; display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); align-content:start; gap:10px; }
+.live-chat.is-wall.is-host .live-comment { padding:14px 16px; border-radius:16px; }
+.live-chat.is-wall.is-host .live-comment p { font-size:24px; line-height:1.45; }
+.live-chat.is-wall.is-host .live-chat-empty { font-size:16px; grid-column:1/-1; }
+.live-chat.is-wall.is-host .live-float { font-size:44px; }
+.live-popout-placeholder.is-wall { flex:1; margin:0; min-height:240px; align-content:center; font-size:15px; }
+.student-card .live-chat.is-wall { margin-top:14px; box-shadow:none; }
+.student-card .live-chat.is-wall .live-chat-list { height:200px; }
+.student-card .live-chat.is-wall .live-chat-form input { font-size:17px; padding:13px 14px; }
+.student-card .live-chat.is-wall .live-reactions button { font-size:28px; padding:11px 0; }
+.template-comments .comments-preview { position:absolute; inset:34px 16px 16px; display:grid; align-content:start; gap:8px; }
+.template-comments .comments-preview p { margin:0; background:#fff; border:1px solid #d5e9ec; border-radius:12px; padding:9px 12px; font-size:15px; color:#254854; }
 @media (prefers-reduced-motion: reduce) { .live-float, .live-comment, .live-badge span { animation:none; } .live-float { display:none; } }

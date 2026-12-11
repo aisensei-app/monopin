@@ -18,7 +18,7 @@ const feed = () => import('@/lib/live-feed');
 
 type Float = { id: string; emoji: string; left: number; drift: number };
 
-export function LiveChat({ room, revision, isHost, ended, popout = false, onPopout, caption }: { room: string; revision: number; isHost: boolean; ended: boolean; popout?: boolean; onPopout?: () => void; caption?: string }) {
+export function LiveChat({ room, revision, isHost, ended, popout = false, onPopout, caption, wall = false, hidden = false }: { room: string; revision: number; isHost: boolean; ended: boolean; popout?: boolean; onPopout?: () => void; caption?: string; wall?: boolean; hidden?: boolean }) {
   const [comments, setComments] = useState<LiveComment[]>([]);
   const [floats, setFloats] = useState<Float[]>([]);
   const [totals, setTotals] = useState<Record<ReactionType, number>>({ heart: 0, clap: 0, like: 0, laugh: 0 });
@@ -90,7 +90,7 @@ export function LiveChat({ room, revision, isHost, ended, popout = false, onPopo
   }
 
   return (
-    <section className={`live-chat ${isHost ? 'is-host' : 'is-guest'} ${popout ? 'is-popout' : ''}`} aria-label="コメント">
+    <section className={`live-chat ${isHost ? 'is-host' : 'is-guest'} ${popout ? 'is-popout' : ''} ${wall ? 'is-wall' : ''}`} aria-label="コメント">
       <div className="live-chat-head">
         <strong>コメント</strong>
         <span className="live-badge"><span />LIVE</span>
@@ -110,7 +110,9 @@ export function LiveChat({ room, revision, isHost, ended, popout = false, onPopo
       {popout && caption && <p className="live-popout-caption">{caption}</p>}
       <div className="live-chat-body">
         <div className="live-chat-list" ref={listRef} onScroll={onScroll} role="log" aria-live="polite">
-          {comments.length === 0 ? (
+          {hidden ? (
+            <p className="live-chat-empty">コメントは非表示にしています。<br />参加者は書き込みを続けられます。</p>
+          ) : comments.length === 0 ? (
             <p className="live-chat-empty">{ended ? 'コメントはありません。' : 'まだコメントはありません。'}<br />{!ended && (isHost ? '参加者のスマホから書き込めます。' : '最初のコメントをどうぞ。')}</p>
           ) : (
             comments.map((comment) => (

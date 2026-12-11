@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   FileText,
+  MessageSquareText,
   GripVertical,
   ImagePlus,
   LoaderCircle,
@@ -63,8 +64,22 @@ const templates: { id: QuestionTemplate; name: string; hint: string }[] = [
   { id: 'map', name: '地図', hint: '地図のどこ？' },
   { id: 'matrix', name: '2×2', hint: '2つの軸で整理' },
   { id: 'free', name: '自由ボード', hint: '自由にピンを置く' },
+  { id: 'comments', name: 'コメント', hint: 'コメントを大きく表示' },
   { id: 'image', name: '画像を使う', hint: '写真・画像の上に置く' },
 ];
+
+function CommentsPreview() {
+  return (
+    <div className="template-board template-comments has-preview-label" aria-label="コメントのプレビュー">
+      <span className="template-preview-label">プレビュー</span>
+      <div className="comments-preview">
+        <p>授業の最初に、今日のゴールを自分で決めてもらう</p>
+        <p>窓口で、学生さんと一緒に解決策を考える</p>
+        <p>グループワークで教え合う時間</p>
+      </div>
+    </div>
+  );
+}
 
 export default function QuestionEditor() {
   const [room, setRoom] = useState('');
@@ -390,6 +405,8 @@ export default function QuestionEditor() {
                           '🗺️'
                         ) : item.id === 'matrix' ? (
                           '＋'
+                        ) : item.id === 'comments' ? (
+                          <MessageSquareText size={24} />
                         ) : (
                           <Paintbrush size={24} />
                         )}
@@ -404,6 +421,7 @@ export default function QuestionEditor() {
                     </button>
                   ))}
                 </div>
+{template === 'comments' ? <CommentsPreview /> : (
                 <TemplatePreview
                   template={template}
                   moodPoints={moodPoints}
@@ -417,6 +435,7 @@ export default function QuestionEditor() {
                   interactivePreview
                   soundEnabled={soundEnabled}
                 />
+)}
               </>
             )}
             {step === 3 && (
@@ -433,6 +452,9 @@ export default function QuestionEditor() {
                     <RotateCcw size={16} />
                   </button>
                 </div>
+                {template === 'comments' && (
+                  <p className="field-note">コメントのテンプレートには、詳細の設定はありません。参加者のスマホにはコメントの入力欄とリアクションが表示され、主催者画面にはコメントが大きく流れます。</p>
+                )}
                 {template === 'mood' && (
                   <MoodConfigurator points={moodPoints} onChange={setMoodPoints} />
                 )}{' '}
@@ -688,6 +710,7 @@ export default function QuestionEditor() {
                     </button>
                   </section>
                 )}
+{template === 'comments' ? <CommentsPreview /> : (
                 <TemplatePreview
                   template={template}
                   moodPoints={moodPoints}
@@ -711,6 +734,8 @@ export default function QuestionEditor() {
                   interactivePreview
                   soundEnabled={soundEnabled}
                 />
+)}
+                {template !== 'comments' && (
                 <section className="sound-setting" aria-label="ピンの効果音">
                   <div className="sound-setting-row">
                     <label className="sound-switch">
@@ -726,6 +751,7 @@ export default function QuestionEditor() {
                     </label>
                   </div>
                 </section>
+                )}
               </>
             )}
             <div className="composer-actions">

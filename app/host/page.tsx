@@ -109,6 +109,7 @@ export default function HostPage() {
   }, [toolsOpen]);
   const total = data?.pins.length || 0;
   const moodPoints:MoodPoint[]|undefined = data?.template === 'mood' && data.layout ? parseMoodLayout(data.layout) : undefined;
+  const isCommentsTemplate = data?.template === 'comments';
   const hasValidCurrent = !!data?.currentQuestionId && questions.some(q => q.id === data.currentQuestionId);
   const currentQuestionIndex = hasValidCurrent ? questions.findIndex(q => q.id === data!.currentQuestionId) : -1;
   const canSwitch = hasValidCurrent && !data?.open;
@@ -184,21 +185,25 @@ export default function HostPage() {
       <div className="host-layout">
         <section className="results-panel" aria-labelledby="host-question">
           <h1 id="host-question" className={questionSizeClass(data?.question || QUESTION)}>{data?.question || QUESTION}</h1>
-          <div className="host-board-wrap"><PinBoard pins={data?.showAnswers === false ? [] : data?.pins || []} moodPoints={moodPoints} template={(data?.template as QuestionTemplate) || 'mood'} layout={data?.layout || ''} /></div>
-          <div className="host-meta-row"><span /><div className="question-switcher" aria-label="質問の切り替え"><button type="button" onClick={() => switchQuestion('prev')} disabled={!canPrevQuestion || busy || mutating} title={switchTitle('prev')}><ChevronLeft size={16}/>前へ</button>{questions.length > 0 && <span className="question-switcher-count">{hasValidCurrent ? `${currentQuestionIndex + 1} / ${questions.length}` : `- / ${questions.length}`}</span>}<button type="button" onClick={() => switchQuestion('next')} disabled={!canNextQuestion || busy || mutating} title={switchTitle('next')}>次へ<ChevronRight size={16}/></button></div><div className="total"><Users size={21} /><strong>{total}</strong><span>人が回答</span></div></div>
-          <div className="results-footnote" role="status">{error || message || (data?.showAnswers === false ? '回答は主催者画面で非表示です。参加者の回答は受け付けています。' : data?.template === 'choice' ? (total ? 'みんなが置いた位置にピンが表示されます。' : 'まだ回答はありません。QRコードから参加して、カードにピンを。') : (total ? 'ピンが重なる場所ほど、色が濃くなります。' : 'まだピンはありません。QRコードから参加して、好きな場所をタップ。'))}</div>
+          {isCommentsTemplate && cloudMode && data
+            ? <div className="host-board-wrap host-comment-wall">{popoutWin
+                ? <div className="live-popout-placeholder is-wall"><p>コメントは小窓で表示しています。</p><button type="button" className="secondary-button" onClick={closePopout}>この画面に戻す</button></div>
+                : <LiveChat key={data.revision} room={room} revision={data.revision} isHost ended={data.ended === true} wall hidden={data.showAnswers === false} onPopout={showPopout} />}</div>
+            : <div className="host-board-wrap"><PinBoard pins={data?.showAnswers === false ? [] : data?.pins || []} moodPoints={moodPoints} template={(data?.template as QuestionTemplate) || 'mood'} layout={data?.layout || ''} /></div>}
+          <div className="host-meta-row"><span /><div className="question-switcher" aria-label="質問の切り替え"><button type="button" onClick={() => switchQuestion('prev')} disabled={!canPrevQuestion || busy || mutating} title={switchTitle('prev')}><ChevronLeft size={16}/>前へ</button>{questions.length > 0 && <span className="question-switcher-count">{hasValidCurrent ? `${currentQuestionIndex + 1} / ${questions.length}` : `- / ${questions.length}`}</span>}<button type="button" onClick={() => switchQuestion('next')} disabled={!canNextQuestion || busy || mutating} title={switchTitle('next')}>次へ<ChevronRight size={16}/></button></div>{isCommentsTemplate ? <span /> : <div className="total"><Users size={21} /><strong>{total}</strong><span>人が回答</span></div>}</div>
+          <div className="results-footnote" role="status">{error || message || (data?.showAnswers === false ? '回答は主催者画面で非表示です。参加者の回答は受け付けています。' : isCommentsTemplate ? '参加者のスマホから書き込まれたコメントが、ここに流れます。' : data?.template === 'choice' ? (total ? 'みんなが置いた位置にピンが表示されます。' : 'まだ回答はありません。QRコードから参加して、カードにピンを。') : (total ? 'ピンが重なる場所ほど、色が濃くなります。' : 'まだピンはありません。QRコードから参加して、好きな場所をタップ。'))}</div>
         </section>
         <aside className="participation-panel">
           <div className="join-card"><span className="eyebrow">スマホで参加</span><h2>読み取って、ピンしよう！</h2><div className="qr-frame">{joinUrl && <QRCodeSVG value={joinUrl} size={208} level="M" fgColor="#254854" />}</div><p>カメラでQRコードを読み取るだけ。<br />名前の入力は必要ありません。</p><div className="join-link"><span>{joinUrl || '接続準備中…'}</span><button onClick={copyLink} disabled={!joinUrl} aria-label="参加用URLをコピー">{copied ? <Check size={18} /> : <Copy size={18} />}</button></div></div>
           <a className="preview-link" href={roomUrl('join',room)} target="_blank" rel="noopener noreferrer"><span>このPCで回答を試す</span><ArrowUpRight size={21} /></a>
           <p className="preview-note">別タブで学生の画面が開きます</p>
-          {cloudMode && data && (popoutWin
-            ? <>
-                <div className="live-popout-placeholder"><p>コメント欄は小窓で表示しています。</p><button type="button" className="secondary-button" onClick={closePopout}>この画面に戻す</button></div>
-                <PopoutPortal win={popoutWin} onClose={() => setPopoutWin(null)}>
-                  <LiveChat key={data.revision} room={room} revision={data.revision} isHost ended={data.ended === true} popout caption={data.question || QUESTION} />
-                </PopoutPortal>
-              </>
+          {cloudMode && data && popoutWin && (
+            <PopoutPortal win={popoutWin} onClose={() => setPopoutWin(null)}>
+              <LiveChat key={data.revision} room={room} revision={data.revision} isHost ended={data.ended === true} popout hidden={isCommentsTemplate && data.showAnswers === false} caption={data.question || QUESTION} />
+            </PopoutPortal>
+          )}
+          {cloudMode && data && !isCommentsTemplate && (popoutWin
+            ? <div className="live-popout-placeholder"><p>コメント欄は小窓で表示しています。</p><button type="button" className="secondary-button" onClick={closePopout}>この画面に戻す</button></div>
             : <LiveChat key={data.revision} room={room} revision={data.revision} isHost ended={data.ended === true} onPopout={showPopout} />)}
         </aside>
       </div>

@@ -28,6 +28,7 @@ try{
  await assertFails(host.ref(path+'/meta/ended').set('true'));
  await assertSucceeds(host.ref(path+'/meta/template').set('map'));
  await assertSucceeds(host.ref(path+'/meta/template').set('choice'));
+ await assertSucceeds(host.ref(path+'/meta/template').set('comments'));
  await assertSucceeds(host.ref(path+'/meta/template').set('world'));
  await assertFails(host.ref(path+'/meta/template').set('not-a-template'));
  const pin={x:33.25,y:72.5,updatedAt:{'.sv':'timestamp'}};
