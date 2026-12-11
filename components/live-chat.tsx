@@ -25,6 +25,12 @@ export function LiveChat({ room, revision, isHost, ended, popout = false, onPopo
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState('');
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
+  const CLOSED_TOAST = 'いまは回答の受付時間外です。受付が始まると送信できます。';
+  function showToast(text: string, at: number) {
+    setToast({ id: at, text });
+    window.setTimeout(() => setToast((current) => (current && current.id === at ? null : current)), 2600);
+  }
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const lastComment = useRef(0);
@@ -63,6 +69,7 @@ export function LiveChat({ room, revision, isHost, ended, popout = false, onPopo
   async function submit(event: { preventDefault(): void }) {
     event.preventDefault();
     const now = Date.now();
+    if (!open) { showToast(CLOSED_TOAST, now); return; }
     if (sending || !draft.trim()) return;
     if (now - lastComment.current < COMMENT_INTERVAL_MS) { setNotice('続けて送るには、少し待ってください。'); return; }
     setSending(true); setNotice('');
@@ -80,6 +87,7 @@ export function LiveChat({ room, revision, isHost, ended, popout = false, onPopo
 
   // event.timeStamp is used for the interval so no clock is read during render.
   async function tapReaction(type: ReactionType, at: number) {
+    if (!open) { showToast(CLOSED_TOAST, at); return; }
     if (at - lastReaction.current < REACTION_INTERVAL_MS) return;
     lastReaction.current = at;
     try { await (await feed()).sendReaction(room, revision, type); } catch { /* a dropped reaction is not worth a message */ }
@@ -133,11 +141,8 @@ export function LiveChat({ room, revision, isHost, ended, popout = false, onPopo
           ))}
         </div>
       </div>
-      {!isHost && !ended && !open && (
-        <p className="live-chat-closed" role="status">コメントは、回答の受付中に書き込めます。<br />主催者が受付を始めるまでお待ちください。</p>
-      )}
-      {!isHost && !ended && open && (
-        <>
+      {!isHost && !ended && (
+        <div className="live-chat-compose">
           <div className="live-reactions" aria-label="リアクション">
             {REACTION_TYPES.map((type) => (
               <button key={type} type="button" onClick={(event) => tapReaction(type, event.timeStamp)} aria-label={REACTION_LABEL[type]} title={REACTION_LABEL[type]}>{REACTION_EMOJI[type]}</button>
@@ -152,10 +157,11 @@ export function LiveChat({ room, revision, isHost, ended, popout = false, onPopo
               onChange={(e) => setDraft(e.target.value)}
               enterKeyHint="send"
             />
-            <button type="submit" disabled={sending || !draft.trim()} aria-label="送信"><SendHorizontal size={19} /></button>
+            <button type="submit" disabled={open && (sending || !draft.trim())} className={open ? '' : 'is-closed'} aria-label="送信"><SendHorizontal size={19} /></button>
           </form>
-          <p className="live-chat-note">{notice || `匿名で表示されます（${COMMENT_MAX}文字まで）`}</p>
-        </>
+          <p className={`live-chat-note ${open ? '' : 'is-closed'}`}>{open ? (notice || `匿名で表示されます（${COMMENT_MAX}文字まで）`) : '受付が始まると、コメントを送信できます。'}</p>
+          {toast && <p key={toast.id} className="live-chat-toast" role="alert">{toast.text}</p>}
+        </div>
       )}
       {!isHost && ended && <p className="live-chat-note">コメントの受付は終了しました。</p>}
       {footer}

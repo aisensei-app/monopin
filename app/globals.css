@@ -431,5 +431,9 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 .live-popout-qr svg { display:block; width:100%; height:100%; }
 .live-popout-join p { margin:0; font-size:clamp(12px, 3vw, 22px); line-height:1.5; color:#52717b; }
 .live-popout-join strong { display:block; color:#254854; font-size:clamp(14px, 3.6vw, 26px); }
-.live-chat-closed { margin:0; padding:12px 14px; border-radius:14px; background:#f3f6f7; color:#52717b; font-size:14px; line-height:1.6; text-align:center; }
+.live-chat-compose { position:relative; display:flex; flex-direction:column; gap:10px; }
+.live-chat-form button.is-closed { background:#9fb5bb; }
+.live-chat-note.is-closed { color:#b0532c; }
+.live-chat-toast { position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%); width:max-content; max-width:92%; margin:0; padding:10px 14px; border-radius:14px; background:#254854; color:#fff; font-size:14px; line-height:1.5; text-align:center; box-shadow:0 8px 24px #25485433; animation:toast-in 2.6s ease both; z-index:5; pointer-events:none; }
+@keyframes toast-in { 0% { opacity:0; transform:translate(-50%,8px); } 10% { opacity:1; transform:translate(-50%,0); } 85% { opacity:1; } 100% { opacity:0; } }
 @media (prefers-reduced-motion: reduce) { .live-float, .live-comment, .live-badge span { animation:none; } .live-float { display:none; } }
