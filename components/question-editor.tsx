@@ -73,9 +73,9 @@ function CommentsPreview() {
     <div className="template-board template-comments has-preview-label" aria-label="コメントのプレビュー">
       <span className="template-preview-label">プレビュー</span>
       <div className="comments-preview">
-        <p>授業の最初に、今日のゴールを自分で決めてもらう</p>
-        <p>窓口で、学生さんと一緒に解決策を考える</p>
-        <p>グループワークで教え合う時間</p>
+        <p>いいね！</p>
+        <p>わかりました</p>
+        <p>なるほど、そういう考え方もあるんですね</p>
       </div>
     </div>
   );
