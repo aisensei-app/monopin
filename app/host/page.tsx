@@ -199,7 +199,7 @@ export default function HostPage() {
           <p className="preview-note">別タブで学生の画面が開きます</p>
           {cloudMode && data && popoutWin && (
             <PopoutPortal win={popoutWin} onClose={() => setPopoutWin(null)}>
-              <LiveChat key={data.revision} room={room} revision={data.revision} isHost ended={data.ended === true} popout hidden={isCommentsTemplate && data.showAnswers === false} caption={data.question || QUESTION} />
+              <LiveChat key={data.revision} room={room} revision={data.revision} isHost ended={data.ended === true} popout hidden={isCommentsTemplate && data.showAnswers === false} footer={joinUrl ? <div className="live-popout-join"><div className="live-popout-qr"><QRCodeSVG value={joinUrl} size={240} level="M" fgColor="#254854" /></div><p><strong>スマホで参加</strong>カメラで読み取ると、コメントを書き込めます。</p></div> : undefined} />
             </PopoutPortal>
           )}
           {cloudMode && data && !isCommentsTemplate && (popoutWin

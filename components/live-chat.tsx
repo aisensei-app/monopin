@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PictureInPicture2, SendHorizontal, X } from 'lucide-react';
 import {
   COMMENT_INTERVAL_MS,
@@ -18,7 +18,7 @@ const feed = () => import('@/lib/live-feed');
 
 type Float = { id: string; emoji: string; left: number; drift: number };
 
-export function LiveChat({ room, revision, isHost, ended, popout = false, onPopout, caption, wall = false, hidden = false }: { room: string; revision: number; isHost: boolean; ended: boolean; popout?: boolean; onPopout?: () => void; caption?: string; wall?: boolean; hidden?: boolean }) {
+export function LiveChat({ room, revision, isHost, ended, popout = false, onPopout, caption, wall = false, hidden = false, footer }: { room: string; revision: number; isHost: boolean; ended: boolean; popout?: boolean; onPopout?: () => void; caption?: string; wall?: boolean; hidden?: boolean; footer?: ReactNode }) {
   const [comments, setComments] = useState<LiveComment[]>([]);
   const [floats, setFloats] = useState<Float[]>([]);
   const [totals, setTotals] = useState<Record<ReactionType, number>>({ heart: 0, clap: 0, like: 0, laugh: 0 });
@@ -155,6 +155,7 @@ export function LiveChat({ room, revision, isHost, ended, popout = false, onPopo
         </>
       )}
       {!isHost && ended && <p className="live-chat-note">コメントの受付は終了しました。</p>}
+      {footer}
       {isHost && !popout && <p className="live-chat-note">{notice || '× で、そのコメントを全員の画面から消せます。'}</p>}
       {isHost && popout && notice && <p className="live-chat-note">{notice}</p>}
     </section>

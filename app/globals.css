@@ -419,4 +419,16 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
 .student-card .live-chat.is-wall .live-reactions button { font-size:28px; padding:11px 0; }
 .template-comments .comments-preview { position:absolute; inset:34px 16px 16px; display:grid; align-content:start; gap:8px; }
 .template-comments .comments-preview p { margin:0; background:#fff; border:1px solid #d5e9ec; border-radius:12px; padding:9px 12px; font-size:15px; color:#254854; }
+.live-chat.is-popout .live-chat-head strong { font-size:clamp(16px, 4.2vw, 30px); }
+.live-chat.is-popout .live-badge { font-size:clamp(11px, 2.4vw, 16px); }
+.live-chat.is-popout .live-totals { font-size:clamp(16px, 4vw, 28px); }
+.live-chat.is-popout .live-totals b { font-size:clamp(14px, 3.4vw, 24px); }
+.live-chat.is-popout .live-comment p { font-size:clamp(18px, 5.2vw, 44px); line-height:1.4; }
+.live-chat.is-popout .live-chat-empty { font-size:clamp(14px, 3.6vw, 26px); }
+.live-chat.is-popout .live-float { font-size:clamp(32px, 8vw, 72px); }
+.live-popout-join { display:flex; align-items:center; gap:clamp(8px, 2.5vw, 18px); border-top:1px solid #d5e9ec; padding-top:clamp(8px, 2vw, 14px); }
+.live-popout-qr { flex:none; width:clamp(72px, 20vw, 170px); aspect-ratio:1; background:#fff; padding:4px; border-radius:10px; }
+.live-popout-qr svg { display:block; width:100%; height:100%; }
+.live-popout-join p { margin:0; font-size:clamp(12px, 3vw, 22px); line-height:1.5; color:#52717b; }
+.live-popout-join strong { display:block; color:#254854; font-size:clamp(14px, 3.6vw, 26px); }
 @media (prefers-reduced-motion: reduce) { .live-float, .live-comment, .live-badge span { animation:none; } .live-float { display:none; } }
