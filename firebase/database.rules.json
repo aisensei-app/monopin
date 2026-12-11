@@ -79,7 +79,7 @@
             ".read": "auth != null",
             ".write": "auth != null && !newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid",
             "$item": {
-              ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && root.child('rooms').child($room).child('meta/ended').val() !== true && $revision === root.child('rooms').child($room).child('meta/revision').val() + '') || (!newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid))",
+              ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && root.child('rooms').child($room).child('meta/ended').val() !== true && root.child('rooms').child($room).child('meta/open').val() === true && $revision === root.child('rooms').child($room).child('meta/revision').val() + '') || (!newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid))",
               ".validate": "newData.hasChildren(['uid','text','createdAt']) && newData.parent().parent().parent().child('clocks/comment').child(auth.uid).val() === newData.child('createdAt').val()",
               "uid": {
                 ".validate": "newData.isString()"
@@ -101,7 +101,7 @@
             ".read": "auth != null",
             ".write": "auth != null && !newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid",
             "$item": {
-              ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && root.child('rooms').child($room).child('meta/ended').val() !== true && $revision === root.child('rooms').child($room).child('meta/revision').val() + '') || (!newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid))",
+              ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && root.child('rooms').child($room).child('meta/ended').val() !== true && root.child('rooms').child($room).child('meta/open').val() === true && $revision === root.child('rooms').child($room).child('meta/revision').val() + '') || (!newData.exists() && root.child('rooms').child($room).child('meta/owner').val() === auth.uid))",
               ".validate": "newData.hasChildren(['uid','type','createdAt']) && newData.parent().parent().parent().child('clocks/reaction').child(auth.uid).val() === newData.child('createdAt').val()",
               "uid": {
                 ".validate": "newData.isString()"

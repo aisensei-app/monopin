@@ -78,6 +78,13 @@ try{
  await assertFails(student.ref(path).update(comment('student','終了後','c9')));
  await assertSucceeds(host.ref(path+'/meta/ended').set(false));
  await assertSucceeds(student.ref(path).update(comment('student','再開後','c10')));
+ await assertSucceeds(host.ref(path+'/meta/open').set(false));
+ await new Promise(resolve=>setTimeout(resolve,3100));
+ await assertFails(student.ref(path).update(comment('student','受付終了後','c11')));
+ await assertFails(student.ref(path).update(reaction('student','like','r5')));
+ await assertSucceeds(host.ref(path+'/comments/2/c10').remove());
+ await assertSucceeds(host.ref(path+'/meta/open').set(true));
+ await assertSucceeds(student.ref(path).update(comment('student','受付再開後','c12')));
  await assertSucceeds(host.ref(path).update({'comments/2':null,'reactions/2':null}));
  const history={title:'研修会',question:'今の理解度は？',createdAt:Date.now()-1000,expiresAt:Date.now()+86400000};
  await assertSucceeds(host.ref('hostRooms/teacher/'+room).set(history));

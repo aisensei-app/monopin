@@ -55,9 +55,9 @@ export default function JoinPage() {
         </div>
         <p className="answer-hint">{data?.template === 'choice' ? (selected !== null ? '別の場所をタップすると、ピンが移動します。' : 'カードの中の好きな位置をタップして、ピンを置いてください。') : selected !== null ? '別の場所をタップすると、ピンが移動します。' : '境界の上でも、端でも、好きな場所に置けます。'}</p>
         </>}
-        {isComments && cloudMode && <LiveChat key={data.revision} room={room} revision={data.revision} isHost={false} ended={data.ended === true} wall />}
+        {isComments && cloudMode && <LiveChat key={data.revision} room={room} revision={data.revision} isHost={false} ended={data.ended === true} open={data.open === true} wall />}
       </section>
-      {cloudMode && !isComments && <LiveChat key={data.revision} room={room} revision={data.revision} isHost={false} ended={data.ended === true} />}
+      {cloudMode && !isComments && <LiveChat key={data.revision} room={room} revision={data.revision} isHost={false} ended={data.ended === true} open={data.open === true} />}
       <footer className="student-footer">名前の入力は不要です。{isComments ? '先生の画面に、みんなのコメントが表示されます。' : '先生の画面には、みんなのピンが表示されます。'}</footer>
     </main>
   );
